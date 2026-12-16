@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List — Sprint 1 (MVP)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1b365d;
+      --primary-hover: #122542;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --border: #e2e8f0;
+      --badge-todo-bg: #e0f2fe;
+      --badge-todo-fg: #0369a1;
+      --badge-done-bg: #dcfce7;
+      --badge-done-fg: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      padding: 1.75rem;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .task-form {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .task-input {
+      flex: 1;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .task-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #fef2f2;
+      border-color: var(--danger);
+    }
+
+    .error-msg {
+      min-height: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--danger);
+      margin-bottom: 1rem;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafbfc;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .task-title.completed {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .badge-todo {
+      background-color: var(--badge-todo-bg);
+      color: var(--badge-todo-fg);
+    }
+
+    .badge-done {
+      background-color: var(--badge-done-bg);
+      color: var(--badge-done-fg);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Mes Tâches — Sprint 1</h1>
+      <p>MVP : Ajouter, afficher, terminer et supprimer des tâches (US-01 à US-04)</p>
+    </header>
+
+    <!-- US-01: Ajouter une tâche -->
+    <form id="task-form" class="task-form" novalidate>
+      <input
+        id="task-input"
+        class="task-input"
+        type="text"
+        maxlength="100"
+        placeholder="Nouvelle tâche (1 à 100 caractères)..."
+        aria-label="Titre de la tâche"
+      />
+      <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+    <div id="error-msg" class="error-msg" role="alert"></div>
+
+    <!-- US-02, US-03, US-04: Liste des tâches -->
+    <ul id="task-list" class="task-list" aria-label="Liste des tâches"></ul>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "scrum_sprint1_todo_tasks_v1";
+    const MAX_TITLE_LENGTH = 100;
+
+    let tasks = loadTasks();
+
+    const formEl = document.getElementById("task-form");
+    const inputEl = document.getElementById("task-input");
+    const errorEl = document.getElementById("error-msg");
+    const listEl = document.getElementById("task-list");
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function validateTitle(rawValue) {
+      const trimmed = rawValue.trim();
+      if (trimmed.length === 0) {
+        return { valid: false, error: "Erreur : le titre de la tâche ne peut pas être vide." };
+      }
+      if (trimmed.length > MAX_TITLE_LENGTH) {
+        return {
+          valid: false,
+          error: `Erreur : le titre doit contenir entre 1 et ${MAX_TITLE_LENGTH} caractères.`
+        };
+      }
+      return { valid: true, title: trimmed };
+    }
+
+    // US-01: Ajouter une tâche
+    formEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const check = validateTitle(inputEl.value);
+      if (!check.valid) {
+        errorEl.textContent = check.error;
+        inputEl.focus();
+        return;
+      }
+
+      errorEl.textContent = "";
+      const newTask = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title: check.title,
+        status: "À faire",
+        createdAt: Date.now()
+      };
+
+      tasks.push(newTask);
+      saveTasks();
+      inputEl.value = "";
+      inputEl.focus();
+      renderTasks();
+    });
+
+    inputEl.addEventListener("input", () => {
+      if (errorEl.textContent) {
+        errorEl.textContent = "";
+      }
+    });
+
+    // US-03: Marquer une tâche comme terminée / À faire
+    function toggleTask(taskId) {
+      tasks = tasks.map((t) => {
+        if (t.id !== taskId) return t;
+        const nextStatus = t.status === "À faire" ? "Terminée" : "À faire";
+        return { ...t, status: nextStatus };
+      });
+      saveTasks();
+      renderTasks();
+    }
+
+    // US-04: Supprimer une tâche avec confirmation
+    function deleteTask(taskId) {
+      const target = tasks.find((t) => t.id === taskId);
+      if (!target) return;
+
+      const confirmed = window.confirm(
+        `Voulez-vous vraiment supprimer la tâche « ${target.title} » ?`
+      );
+      if (!confirmed) return;
+
+      tasks = tasks.filter((t) => t.id !== taskId);
+      saveTasks();
+      renderTasks();
+    }
+
+    // US-02: Afficher la liste des tâches ("À faire" avant "Terminées")
+    function renderTasks() {
+      listEl.innerHTML = "";
+
+      if (tasks.length === 0) {
+        const emptyLi = document.createElement("li");
+        emptyLi.className = "empty-state";
+        emptyLi.textContent = "Aucune tâche pour le moment.";
+        listEl.appendChild(emptyLi);
+        return;
+      }
+
+      const sortedTasks = [...tasks].sort((a, b) => {
+        if (a.status === b.status) return a.createdAt - b.createdAt;
+        return a.status === "À faire" ? -1 : 1;
+      });
+
+      const fragment = document.createDocumentFragment();
+
+      for (const task of sortedTasks) {
+        const isDone = task.status === "Terminée";
+
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        const leftDiv = document.createElement("div");
+        leftDiv.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = isDone;
+        checkbox.setAttribute(
+          "aria-label",
+          `Marquer « ${task.title} » comme ${isDone ? "À faire" : "Terminée"}`
+        );
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = isDone ? "task-title completed" : "task-title";
+        titleSpan.textContent = task.title;
+
+        leftDiv.appendChild(checkbox);
+        leftDiv.appendChild(titleSpan);
+
+        const rightDiv = document.createElement("div");
+        rightDiv.className = "task-right";
+
+        const badge = document.createElement("span");
+        badge.className = isDone ? "badge badge-done" : "badge badge-todo";
+        badge.textContent = task.status;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Supprimer";
+        delBtn.addEventListener("click", () => deleteTask(task.id));
+
+        rightDiv.appendChild(badge);
+        rightDiv.appendChild(delBtn);
+
+        li.appendChild(leftDiv);
+        li.appendChild(rightDiv);
+        fragment.appendChild(li);
+      }
+
+      listEl.appendChild(fragment);
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
